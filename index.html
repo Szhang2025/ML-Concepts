@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics & ML for Beginners · Core concepts + Exercises with R</title>
+  <style>
+    /* ── reset & base ── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f5f7fc;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      padding: 2rem 1.5rem;
+      color: #1e293b;
+      line-height: 1.65;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      background: linear-gradient(145deg, #0b2b5c, #1e4a7a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .subhead {
+      font-size: 1.1rem;
+      color: #475569;
+      margin-bottom: 1.2rem;
+      border-left: 4px solid #3b82f6;
+      background: #eef2ff;
+      border-radius: 0 12px 12px 0;
+      padding: 0.75rem 1.25rem;
+    }
+
+    /* ── how-to-use bar ── */
+    .howto {
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 1rem 1.4rem;
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+      color: #334155;
+    }
+    .howto strong { color: #0b2b5c; }
+    .howto ul { padding-left: 1.4rem; margin-top: 0.5rem; }
+    .howto li { margin: 0.25rem 0; }
+
+    /* ── table of contents ── */
+    .toc {
+      background: white;
+      border-radius: 18px;
+      padding: 1.2rem 1.6rem;
+      margin-bottom: 2rem;
+      border: 1px solid #e9edf4;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .toc h2 { font-size: 1.2rem; color: #0b2b5c; margin-bottom: 0.6rem; }
+    .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.4rem 1rem; }
+    .toc a {
+      color: #1e4a7a; text-decoration: none; font-size: 0.92rem;
+      display: flex; align-items: center; gap: 6px; padding: 0.2rem 0;
+    }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── glossary section ── */
+    .glossary-section {
+      background: linear-gradient(180deg, #ffffff, #f8faff);
+      border-radius: 24px;
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 2.5rem;
+      border: 2px solid #bfdbfe;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+    }
+    .glossary-section .section-title { border-bottom-color: #bfdbfe; }
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; }
+    .glossary-card {
+      background: #f8faff;
+      border-radius: 14px;
+      padding: 0.9rem 1.1rem;
+      border-left: 4px solid #60a5fa;
+    }
+    .glossary-card .term { font-weight: 700; color: #0b2b5c; font-size: 1rem; margin-bottom: 0.25rem; }
+    .glossary-card .def { font-size: 0.92rem; color: #334155; }
+
+    .section {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 2.5rem;
+      border: 1px solid #e9edf4;
+      transition: box-shadow 0.2s;
+    }
+    .section:hover { box-shadow: 0 12px 40px rgba(0, 20, 50, 0.08); }
+    .section-title {
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: #0f2b50;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.2rem;
+      border-bottom: 2px solid #dce3ef;
+      padding-bottom: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .section-title span.tagline {
+      background: #dbeafe;
+      padding: 0.2rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1e4a7a;
+    }
+
+    /* ── dropdowns (concepts) ── */
+    .dropdown-group { display: flex; flex-direction: column; gap: 0.9rem; }
+    details {
+      background: #f8faff;
+      border-radius: 18px;
+      padding: 0.3rem 0.3rem 0.3rem 1.2rem;
+      border-left: 6px solid #3b82f6;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      transition: all 0.2s;
+    }
+    details[open] {
+      background: #ffffff;
+      border-left-color: #1d4ed8;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.08);
+    }
+    summary {
+      font-weight: 600;
+      font-size: 1.2rem;
+      padding: 0.7rem 0.5rem 0.7rem 0.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #0b2b5c;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "▶";
+      font-size: 0.9rem;
+      color: #3b82f6;
+      transition: transform 0.25s;
+      margin-right: 6px;
+    }
+    details[open] summary::before { transform: rotate(90deg); }
+    .tag {
+      background: #dbeafe;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.7rem;
+      border-radius: 30px;
+      color: #1e4a7a;
+      letter-spacing: 0.3px;
+      margin-left: 6px;
+    }
+    /* difficulty badges */
+    .diff {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.65rem;
+      border-radius: 30px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .diff-beginner { background: #dcfce7; color: #166534; }
+    .diff-intermediate { background: #fef3c7; color: #92400e; }
+    .diff-advanced { background: #fee2e2; color: #991b1b; }
+
+    .content {
+      padding: 0.4rem 0.8rem 1.2rem 1.2rem;
+      border-top: 1px dashed #d4dfed;
+      margin-top: 0.2rem;
+    }
+    .content p { margin: 0.8rem 0; }
+    .content ul, .content ol { padding-left: 1.8rem; margin: 0.6rem 0; }
+    .content li { margin: 0.35rem 0; }
+    .example-box {
+      background: #f1f6fe;
+      border-radius: 16px;
+      padding: 1rem 1.4rem;
+      margin: 1rem 0 0.5rem 0;
+      border-left: 4px solid #2563eb;
+      font-size: 0.98rem;
+    }
+    .example-box strong { color: #1e3a6b; }
+    .code-inline {
+      background: #e6edf8;
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.9rem;
+      color: #0b2b5c;
+    }
+    .interview-tip {
+      background: #fef9e7;
+      border-radius: 16px;
+      padding: 0.8rem 1.2rem;
+      margin: 0.8rem 0 0.2rem 0;
+      border-left: 4px solid #f59e0b;
+      font-size: 0.95rem;
+    }
+    .interview-tip strong { color: #b45309; }
+
+    /* beginner-specific boxes */
+    .keywords-box {
+      background: #f0fdf4;
+      border-radius: 16px;
+      padding: 0.8rem 1.2rem;
+      margin: 0.6rem 0 0.8rem 0;
+      border-left: 4px solid #22c55e;
+      font-size: 0.92rem;
+    }
+    .keywords-box strong { color: #166534; }
+    .keywords-box ul { margin: 0.4rem 0 0 0; padding-left: 1.3rem; }
+    .keywords-box li { margin: 0.2rem 0; }
+
+    .why-it-matters {
+      background: #faf5ff;
+      border-radius: 16px;
+      padding: 0.8rem 1.2rem;
+      margin: 0.6rem 0;
+      border-left: 4px solid #a855f7;
+      font-size: 0.95rem;
+    }
+    .why-it-matters strong { color: #6b21a8; }
+
+    .step-by-step {
+      background: #eff6ff;
+      border-radius: 14px;
+      padding: 0.9rem 1.2rem;
+      margin: 0.8rem 0 0.3rem 0;
+      border-left: 4px solid #3b82f6;
+      font-size: 0.92rem;
+    }
+    .step-by-step strong { color: #1e40af; }
+    .step-by-step ol { margin: 0.4rem 0 0 0; padding-left: 1.4rem; }
+    .step-by-step li { margin: 0.25rem 0; }
+
+    /* ── exercises ── */
+    .exercise {
+      background: #fafcff;
+      border-radius: 18px;
+      padding: 1.2rem 1.5rem;
+      margin: 1.5rem 0 1.2rem 0;
+      border: 1px solid #e2e9f5;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+    .exercise h3 {
+      color: #0b2b5c;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0.3rem;
+      flex-wrap: wrap;
+    }
+    .exercise h3 .badge {
+      background: #2563eb;
+      color: white;
+      font-size: 0.7rem;
+      padding: 0.1rem 0.8rem;
+      border-radius: 30px;
+      font-weight: 500;
+    }
+    .ex-desc {
+      background: #f1f6fe;
+      border-radius: 12px;
+      padding: 0.8rem 1.2rem;
+      margin: 0.5rem 0 0.8rem 0;
+      border-left: 4px solid #2563eb;
+      font-size: 0.98rem;
+    }
+    .ex-desc strong { color: #1e3a6b; }
+    .data-note {
+      background: #fef9e7;
+      border-radius: 12px;
+      padding: 0.4rem 1rem;
+      font-size: 0.9rem;
+      color: #92400e;
+      margin: 0.3rem 0;
+    }
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 0.8rem 0;
+    }
+    .code-block .comment { color: #94a3b8; }
+    .code-block .keyword { color: #c084fc; }
+    .code-block .string { color: #34d399; }
+    .code-block .func { color: #60a5fa; }
+    .solution-toggle {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 0.4rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin: 0.3rem 0 0.5rem 0;
+    }
+    .solution-toggle:hover { background: #1d4ed8; }
+    .solution {
+      display: none;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin: 0.5rem 0;
+      border: 1px solid #dce3ef;
+    }
+    .solution.show { display: block; }
+    .solution .code-block { background: #1e293b; margin: 0.5rem 0; }
+
+    .footnote {
+      margin-top: 2.2rem;
+      font-size: 0.9rem;
+      color: #475569;
+      text-align: center;
+      border-top: 1px solid #dce3ef;
+      padding-top: 1.5rem;
+    }
+    a.back-to-top { font-size: 0.8rem; color: #3b82f6; text-decoration: none; }
+    @media (max-width: 700px) {
+      .exercise { padding: 1rem; }
+      .section { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1 id="top">📊 Statistics & Probability · ML · Data Mining</h1>
+  <div class="subhead">
+    🌱 A beginner-friendly walkthrough of core ideas, with plain-English explanations, a glossary, and hands‑on exercises (simulated data + R solutions you can reveal step by step).
+  </div>
+
+  <div class="howto">
+    <strong>How to use this page (new here? start with this):</strong>
+    <ul>
+      <li>Read the <strong>🌱 Beginner's Glossary</strong> below first — it defines words used throughout the page, so you're not lost later.</li>
+      <li>Each topic is a <strong>collapsible card</strong> — click the title to open it.</li>
+      <li>Inside each topic: a <span style="color:#166534;"><strong>green "New words"</strong></span> box defines any jargon before you hit it, a <span style="color:#1e3a6b;"><strong>blue "Example"</strong></span> box grounds the idea in a real scenario, and a <span style="color:#6b21a8;"><strong>purple "Why it matters"</strong></span> box explains why anyone should care.</li>
+      <li>Exercises use made-up ("simulated") data, so you can run the R code immediately without downloading anything. Click <strong>"Show / Hide R Solution"</strong> to reveal the answer once you've tried it yourself.</li>
+      <li>You don't need to read top to bottom — jump around using the contents list below.</li>
+    </ul>
+  </div>
+
+  <div class="toc">
+    <h2>📑 Contents</h2>
+    <div class="toc-grid">
+      <a href="#glossary">🌱 Beginner's Glossary</a>
+      <a href="#bias-variance">📐 Bias-Variance Tradeoff</a>
+      <a href="#hypothesis">📐 Hypothesis Testing</a>
+      <a href="#ab-testing">📐 A/B Testing</a>
+      <a href="#bayesian">📐 Bayesian vs Frequentist</a>
+      <a href="#diagnostics">📐 Regression Diagnostics</a>
+      <a href="#causal">📐 Causal Inference</a>
+      <a href="#ensembles">🤖 RF / Boosting / Neural Nets</a>
+      <a href="#overfitting">🤖 Overfitting Prevention</a>
+      <a href="#metrics">🤖 Evaluation Metrics</a>
+      <a href="#features">🤖 Feature Engineering</a>
+      <a href="#clustering">🤖 Clustering</a>
+      <a href="#recsys">🤖 Recommendation Systems</a>
+      <a href="#imbalanced">🤖 Imbalanced / Missing / Time Series</a>
+      <a href="#mlops">🤖 Productionizing a Model</a>
+      <a href="#bagging">🤖 Bagging vs Boosting</a>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--  GLOSSARY  -->
+  <!-- ============================================================ -->
+  <div class="glossary-section" id="glossary">
+    <div class="section-title">🌱 Beginner's Glossary <span class="tagline">read this first</span></div>
+    <p style="margin-bottom:1rem; color:#334155;">These are words you'll see over and over on this page. You don't need to memorize them — just skim once, then come back and re-check anytime a term feels unfamiliar.</p>
+    <div class="glossary-grid">
+      <div class="glossary-card"><div class="term">Dataset</div><div class="def">A table of data, like a spreadsheet — rows are individual observations (e.g., one patient), columns are the things you measured about them (e.g., age, blood pressure).</div></div>
+      <div class="glossary-card"><div class="term">Variable / Feature</div><div class="def">One column of a dataset — a single measurable thing, like "height" or "income". In machine learning, the input columns are usually called "features".</div></div>
+      <div class="glossary-card"><div class="term">Mean / Average</div><div class="def">Add up all the values and divide by how many there are. The typical "center" of your data.</div></div>
+      <div class="glossary-card"><div class="term">Standard deviation</div><div class="def">A number that tells you how spread out your data is. Small = values are clustered close together; large = values are scattered widely.</div></div>
+      <div class="glossary-card"><div class="term">Sample vs. population</div><div class="def">The population is everyone/everything you care about (e.g., all US adults). A sample is the smaller group you actually collected data from, used to make guesses about the population.</div></div>
+      <div class="glossary-card"><div class="term">Distribution</div><div class="def">The overall "shape" of your data — which values are common, which are rare. A bell curve is one famous example (the "normal distribution").</div></div>
+      <div class="glossary-card"><div class="term">Model</div><div class="def">A mathematical recipe, built from data, that makes predictions or explains patterns — e.g., "predict house price from square footage".</div></div>
+      <div class="glossary-card"><div class="term">Training data vs. test data</div><div class="def">Training data is what the model learns from. Test data is a separate, unseen chunk used afterward to check how well the model actually generalizes.</div></div>
+      <div class="glossary-card"><div class="term">Correlation vs. causation</div><div class="def">Correlation means two things tend to move together. Causation means one actually causes the other. Correlation alone never proves causation.</div></div>
+      <div class="glossary-card"><div class="term">Regression</div><div class="def">A method for predicting a number (like price or temperature) from one or more input variables, usually by fitting a line or curve through the data.</div></div>
+      <div class="glossary-card"><div class="term">Classification</div><div class="def">A method for predicting a category (like "fraud" vs. "not fraud") instead of a number.</div></div>
+      <div class="glossary-card"><div class="term">R (the language)</div><div class="def">A free programming language built for statistics. In code, <span class="code-inline">&lt;-</span> means "assign this value to a name" (like <span class="code-inline">x &lt;- 5</span> stores 5 in <span class="code-inline">x</span>), and <span class="code-inline">function(args)</span> runs a built-in tool, e.g. <span class="code-inline">mean(x)</span> computes the average of <span class="code-inline">x</span>.</div></div>
+      <div class="glossary-card"><div class="term">Simulated data</div><div class="def">Fake data generated by a formula (e.g., "random numbers around 130") instead of collected from real people. It's used here so you can run every example instantly.</div></div>
+      <div class="glossary-card"><div class="term">set.seed()</div><div class="def">An R command that makes "random" numbers reproducible — everyone who runs the code with the same seed gets the exact same "random" result.</div></div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--  SECTION 1: STATISTICS & PROBABILITY  (concepts + exercises)  -->
+  <!-- ============================================================ -->
+  <div class="section" id="stats-section">
+    <div class="section-title">📐 1. Statistics & Probability <span class="tagline">core + practice</span></div>
+
+    <!-- ─── BIAS‑VARIANCE ─── -->
+    <details id="bias-variance">
+      <summary>Bias‑Variance Tradeoff <span class="diff diff-intermediate">Intermediate</span> <span class="tag">intuition + math</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Bias</strong> — how far off, on average, your model's predictions are from the truth.</li>
+            <li><strong>Variance</strong> — how much your model's predictions would change if you trained it on a different sample of data.</li>
+            <li><strong>Overfitting</strong> — when a model matches the training data so closely that it also memorizes noise, and performs worse on new data.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Imagine aiming at a dartboard. <strong>Bias</strong> = a systematic miss — all your darts land left of the bullseye, every time (your model is consistently wrong in the same direction). <strong>Variance</strong> = scatter — your darts land all over the board, sometimes near the bullseye, sometimes far (your model's predictions are inconsistent). The tradeoff: simple models (like a straight line) tend to have high bias but low variance. Complex models (like a wiggly curve that bends to fit every point) tend to have low bias but high variance — they fit the training data almost perfectly but wobble wildly on new data.</p>
+        <div class="example-box">
+          <strong>🎯 Example:</strong> Predicting house prices. A plain straight-line model (linear regression) is simple and stable but may miss real curves in the relationship — that's high bias. A 20-degree wiggly polynomial curve chases every little bump in the training data — that's high variance, and it will likely do worse on new houses it hasn't seen.
+        </div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Every model you build has to balance being "too simple to capture the pattern" against "too complex and chasing noise". Understanding this tradeoff is the single most useful mental model for deciding how complex to make any model you build.</div>
+        <p><strong>A little more technical (optional):</strong> Expected test error can be broken into three pieces: <span class="code-inline">E[(y - f̂(x))²] = Bias² + Var(f̂) + σ²</span>. The last term (σ²) is noise you can never remove. Techniques like ridge and lasso regression ("regularization" — see the Overfitting section below) let you dial the tradeoff up or down.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> Be ready to sketch the bias-variance curve and explain how increasing model complexity affects both. Cross‑validation (testing on held-out data) is the standard tool for finding the sweet spot.</div>
+
+        <!-- exercise -->
+        <div class="exercise">
+          <h3>Exercise 1.1 <span class="badge">simulated data</span> <span class="diff diff-intermediate">Intermediate</span></h3>
+          <div class="ex-desc"><strong>📊 Business context:</strong> Model house prices with 100 observations. Simulate polynomial regression and compare train/test error for degrees 1 to 10. Which degree minimises test error?</div>
+          <div class="data-note">📦 <code>set.seed(42); x &lt;- runif(100, 0, 10); y &lt;- 2*x + sin(x) + rnorm(100, sd=1.5)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Create 100 fake data points where price roughly follows <span class="code-inline">2x + sin(x)</span>, plus random noise.</li>
+              <li>Randomly split them: 70 points to train on, 30 to test on.</li>
+              <li>Fit 10 different models — one that uses a straight line (degree 1), one that allows a slight curve (degree 2), and so on up to a very wiggly curve (degree 10).</li>
+              <li>For each model, measure the error on the training data and, separately, on the held-out test data.</li>
+              <li>Print a table so you can see where test error is lowest — that's the "just right" amount of complexity.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol1_1')">Show / Hide R Solution</button>
+          <div id="sol1_1" class="solution">
+            <div class="code-block">
+<span class="comment"># Bias-Variance tradeoff simulation</span>
+<span class="keyword">library</span>(ggplot2)
+<span class="keyword">set.seed</span>(42)                                    <span class="comment"># makes the "random" numbers repeatable</span>
+x <span class="keyword">&lt;-</span> <span class="func">runif</span>(100, 0, 10)                         <span class="comment"># 100 random x-values between 0 and 10</span>
+y <span class="keyword">&lt;-</span> 2*x + <span class="func">sin</span>(x) + <span class="func">rnorm</span>(100, sd=1.5)          <span class="comment"># true pattern + random noise</span>
+
+train_idx <span class="keyword">&lt;-</span> <span class="func">sample</span>(1:100, 70)                    <span class="comment"># pick 70 random rows for training</span>
+x_train <span class="keyword">&lt;-</span> x[train_idx]; y_train <span class="keyword">&lt;-</span> y[train_idx]
+x_test  <span class="keyword">&lt;-</span> x[-train_idx]; y_test  <span class="keyword">&lt;-</span> y[-train_idx]   <span class="comment"># the rest go to testing</span>
+
+train_err <span class="keyword">&lt;-</span> <span class="func">c</span>(); test_err <span class="keyword">&lt;-</span> <span class="func">c</span>()
+<span class="keyword">for</span> (d <span class="keyword">in</span> 1:10) {                                  <span class="comment"># try polynomial degree 1 through 10</span>
+  poly_fit <span class="keyword">&lt;-</span> <span class="func">lm</span>(y_train <span class="keyword">~</span> <span class="func">poly</span>(x_train, d))   <span class="comment"># fit the model on training data</span>
+  train_err[d] <span class="keyword">&lt;-</span> <span class="func">mean</span>((<span class="func">predict</span>(poly_fit) - y_train)^2)      <span class="comment"># error on data it saw</span>
+  test_err[d]  <span class="keyword">&lt;-</span> <span class="func">mean</span>((<span class="func">predict</span>(poly_fit, <span class="func">data.frame</span>(x_train=x_test)) - y_test)^2)  <span class="comment"># error on new data</span>
+}
+<span class="func">print</span>(<span class="func">data.frame</span>(degree=1:10, train_err, test_err))
+<span class="comment"># Notice: train_err keeps shrinking as degree rises (the model is memorizing),</span>
+<span class="comment"># but test_err bottoms out around degree 3-5, then rises again (overfitting).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── HYPOTHESIS TESTING ─── -->
+    <details id="hypothesis">
+      <summary>Hypothesis testing · p‑value · CI · multiple correction <span class="diff diff-beginner">Beginner</span> <span class="tag">Bonferroni, FDR</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Null hypothesis</strong> — the "boring" assumption that nothing is happening (e.g., a drug has no effect).</li>
+            <li><strong>p-value</strong> — the probability of seeing data at least this surprising if the null hypothesis were actually true.</li>
+            <li><strong>Confidence interval (CI)</strong> — a range of plausible values for the true effect, instead of a single guess.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> You're trying to decide whether something you observed is a "real" effect or just random luck. Start by assuming the boring explanation is true (the "null hypothesis" — e.g., "the drug does nothing"). The <strong>p-value</strong> tells you how surprising your data would be under that boring assumption. A small p-value (commonly ≤ 0.05, meaning less than a 5% chance) is evidence the boring explanation is probably wrong. A <strong>confidence interval</strong> gives you a range, not just yes/no — "we're 95% confident the true effect is somewhere between X and Y".</p>
+        <div class="example-box"><strong>🧪 Example:</strong> Drug trial: p = 0.03 means "if the drug truly did nothing, we'd only see an improvement this large 3% of the time by chance". The 95% CI of [0.2, 1.8] means we're fairly confident the true benefit is somewhere in that range — not just a single number.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Nearly every data-driven decision — is this marketing campaign working, is this medicine effective, is this website change better — comes down to distinguishing a real signal from random noise. This is the core toolkit for that.</div>
+        <p><strong>A little more technical (optional):</strong> Testing many hypotheses at once inflates your false-positive rate — running 20 tests at α = 0.05 gives roughly a 64% chance that at least one looks "significant" purely by chance. <strong>Bonferroni correction</strong> divides your threshold by the number of tests (very strict, few false positives, but easy to miss real effects). The <strong>FDR (Benjamini-Hochberg)</strong> method controls the expected proportion of false discoveries and is less conservative — a common middle ground.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "If you run 100 A/B tests, how do you control false positives?" — know when to reach for Bonferroni (strict) vs. FDR (balanced).</div>
+
+        <div class="exercise">
+          <h3>Exercise 1.2 <span class="badge">medical data</span> <span class="diff diff-beginner">Beginner</span></h3>
+          <div class="ex-desc"><strong>🏥 Medical context:</strong> A new drug is tested against a placebo. Simulated: 50 patients in each group. Test if the drug reduces blood pressure (BP) significantly (α=0.05). Provide p‑value, CI, and interpret.</div>
+          <div class="data-note">📦 <code>control &lt;- rnorm(50, 130, 10); treatment &lt;- rnorm(50, 122, 12)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 50 "control" patients' blood pressure, averaging 130.</li>
+              <li>Simulate 50 "treatment" patients' blood pressure, averaging 122 (lower, as if the drug helped).</li>
+              <li>Run a t-test, which compares the two group averages and tells us the p-value and confidence interval for the difference.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol1_2')">Show / Hide R Solution</button>
+          <div id="sol1_2" class="solution">
+            <div class="code-block">
+<span class="keyword">set.seed</span>(123)
+control   <span class="keyword">&lt;-</span> <span class="func">rnorm</span>(50, 130, 10)    <span class="comment"># 50 values, average 130, spread 10</span>
+treatment <span class="keyword">&lt;-</span> <span class="func">rnorm</span>(50, 122, 12)    <span class="comment"># 50 values, average 122, spread 12</span>
+t_test <span class="keyword">&lt;-</span> <span class="func">t.test</span>(treatment, control, alternative = <span class="string">"less"</span>)  <span class="comment"># is treatment's mean lower?</span>
+<span class="func">print</span>(t_test)
+<span class="comment"># p-value ~ 0.002 here (because we built in a real difference).</span>
+<span class="comment"># A p-value this small means: if the drug truly did nothing, seeing this</span>
+<span class="comment"># big a gap by chance alone would be very unlikely -- so we have evidence</span>
+<span class="comment"># the drug really does lower blood pressure.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── A/B TESTING ─── -->
+    <details id="ab-testing">
+      <summary>A/B testing design & pitfalls <span class="diff diff-beginner">Beginner</span> <span class="tag">sample size, power, peeking</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>A/B test</strong> — an experiment where you randomly show version A to some users and version B to others, then compare results.</li>
+            <li><strong>Statistical power</strong> — the chance your test will correctly detect a real effect, if one exists.</li>
+            <li><strong>Peeking</strong> — checking results early and stopping the test as soon as it looks "significant", which secretly increases your false-positive rate.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> An A/B test splits users randomly into a control group (A, the current version) and a treatment group (B, the new version), then compares outcomes. Two common mistakes: (1) using too small a sample, so the test has low power and can't reliably detect a real effect even if one exists; (2) "peeking" — checking results daily and stopping the moment it looks good. This is like flipping a coin repeatedly and stopping whenever you happen to be ahead — it makes noise look like a real effect.</p>
+        <div class="example-box"><strong>📈 Example:</strong> Website conversion: control converts at 10%, treatment at 12%. You'd need roughly 2,000 users per group to have an 80% chance of detecting that real difference (this is "80% power"). If you peek at day 2 and see "significance", it's probably just noise — decide your sample size and test duration in advance, and stick to it.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> A/B testing is the standard way companies decide whether a product change actually helps, rather than just guessing. Getting sample size and peeking right is the difference between a trustworthy decision and an expensive mistake.</div>
+        <p><strong>A little more technical (optional):</strong> Power = 1 − β (β is the chance of missing a real effect). Tools like <span class="code-inline">pwr.t.test</span> in R calculate the sample size you need up front. "Sequential testing" with alpha-spending is a more advanced technique that allows safe peeking.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "You run an A/B test, p=0.04 after 1 week, but the business wants to stop early. What do you do?" — talk about pre-registered sample size, the risks of peeking, and practical vs. statistical significance.</div>
+
+        <div class="exercise">
+          <h3>Exercise 1.3 <span class="badge">business</span> <span class="diff diff-beginner">Beginner</span></h3>
+          <div class="ex-desc"><strong>📈 Business context:</strong> E‑commerce A/B test: control conversion = 10%, treatment = 12%. Simulate 1000 users per group. Compute conversion rates, p‑value, 95% CI, and required sample size for 80% power.</div>
+          <div class="data-note">📦 <code>control &lt;- rbinom(1000, 1, 0.10); treatment &lt;- rbinom(1000, 1, 0.12)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 1000 "coin flips" per group, where each flip is a user converting (1) or not (0), at the given rate.</li>
+              <li>Compute each group's actual conversion rate.</li>
+              <li>Run a proportion test to see if the difference is statistically meaningful.</li>
+              <li>Separately, calculate how many users you'd actually need for a reliable (80% power) test.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol1_3')">Show / Hide R Solution</button>
+          <div id="sol1_3" class="solution">
+            <div class="code-block">
+<span class="keyword">set.seed</span>(42)
+n <span class="keyword">&lt;-</span> 1000
+control   <span class="keyword">&lt;-</span> <span class="func">rbinom</span>(n, 1, 0.10)   <span class="comment"># 1000 yes/no outcomes, 10% chance of "yes"</span>
+treatment <span class="keyword">&lt;-</span> <span class="func">rbinom</span>(n, 1, 0.12)   <span class="comment"># 1000 yes/no outcomes, 12% chance of "yes"</span>
+p_control <span class="keyword">&lt;-</span> <span class="func">mean</span>(control); p_treat <span class="keyword">&lt;-</span> <span class="func">mean</span>(treatment)
+<span class="func">cat</span>(<span class="string">"Control CR:"</span>, p_control, <span class="string">"Treatment CR:"</span>, p_treat, <span class="string">"\n"</span>)
+prop_test <span class="keyword">&lt;-</span> <span class="func">prop.test</span>(<span class="func">c</span>(<span class="func">sum</span>(treatment), <span class="func">sum</span>(control)), <span class="func">c</span>(n, n))
+<span class="func">print</span>(prop_test)                            <span class="comment"># gives p-value and confidence interval</span>
+<span class="keyword">library</span>(pwr)
+<span class="func">pwr.2p.test</span>(h = <span class="func">ES.h</span>(0.12, 0.10), sig.level = 0.05, power = 0.80)  <span class="comment"># required sample size</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── BAYESIAN ─── -->
+    <details id="bayesian">
+      <summary>Bayesian vs Frequentist <span class="diff diff-intermediate">Intermediate</span> <span class="tag">philosophy + practice</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Prior</strong> — your belief about something before seeing new data.</li>
+            <li><strong>Posterior</strong> — your updated belief after combining the prior with new data.</li>
+            <li><strong>Credible interval</strong> — the Bayesian version of a confidence interval, interpreted directly as "there's a 95% chance the true value is in this range".</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> These are two different philosophies for reasoning about uncertainty. <strong>Frequentist</strong> thinking treats probability as a long-run frequency ("if I repeated this experiment forever, how often would this happen"). <strong>Bayesian</strong> thinking treats probability as a degree of belief that gets updated as new evidence arrives: you start with a <strong>prior</strong> belief, combine it with data, and get a <strong>posterior</strong> belief.</p>
+        <div class="example-box"><strong>🤖 Example:</strong> Coin flip: a Frequentist computes a p-value testing "is this coin fair?". A Bayesian starts with a prior belief (e.g., "coins are usually close to fair") and, after seeing the flips, produces a posterior distribution — directly answering "there's a 95% chance the true probability of heads is between 0.52 and 0.68".</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Bayesian methods shine when you have limited data or genuine prior knowledge to incorporate — common in medicine, forecasting, and any setting where you must make a decision before "enough" data has accumulated.</div>
+        <p><strong>A little more technical (optional):</strong> Bayesian inference often relies on MCMC (a simulation technique) or variational inference to compute the posterior when it can't be solved exactly. Frequentist methods lean on the likelihood function and asymptotic (large-sample) approximations.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "When would you use Bayesian over Frequentist?" — mention small samples, incorporating prior knowledge, and the more intuitive interpretation of credible intervals.</div>
+
+        <div class="exercise">
+          <h3>Exercise 1.4 <span class="badge">coin flip</span> <span class="diff diff-intermediate">Intermediate</span></h3>
+          <div class="ex-desc"><strong>🪙 Context:</strong> Flip a coin 20 times and observe 15 heads. Compute the Frequentist p‑value (test fair coin) and a Bayesian posterior using Beta(1,1) prior. Compare.</div>
+          <div class="data-note">📦 Data: 15 heads out of 20</div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Run a Frequentist test asking: "if this coin were really fair, how likely is 15+ heads out of 20?"</li>
+              <li>Build a Bayesian posterior (starting from a "no strong opinion" prior) that directly estimates the coin's true heads-probability.</li>
+              <li>Compute the range (credible interval) where we're 95% confident the true probability falls.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol1_4')">Show / Hide R Solution</button>
+          <div id="sol1_4" class="solution">
+            <div class="code-block">
+heads <span class="keyword">&lt;-</span> 15; flips <span class="keyword">&lt;-</span> 20
+<span class="func">binom.test</span>(heads, flips, p = 0.5)  <span class="comment"># Frequentist p-value ~ 0.041</span>
+<span class="func">cat</span>(<span class="string">"Posterior: Beta("</span>, 1+heads, <span class="string">","</span>, 1+flips-heads, <span class="string">")\n"</span>)  <span class="comment"># Bayesian update</span>
+<span class="func">qbeta</span>(<span class="func">c</span>(0.025, 0.975), 1+heads, 1+flips-heads)  <span class="comment"># 95% credible interval</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── REGRESSION DIAGNOSTICS ─── -->
+    <details id="diagnostics">
+      <summary>Regression diagnostics <span class="diff diff-intermediate">Intermediate</span> <span class="tag">multicollinearity, heteroscedasticity</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Multicollinearity</strong> — when two or more input variables are so correlated with each other that the model can't tell which one is really driving the outcome.</li>
+            <li><strong>Heteroscedasticity</strong> — when the size of prediction errors changes systematically (e.g., errors grow larger for bigger predicted values), instead of staying roughly constant.</li>
+            <li><strong>Residual</strong> — the leftover gap between what the model predicted and what actually happened.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> A regression model makes several assumptions, and it's good practice to check them: the relationship is roughly a straight line, errors are roughly normally distributed, errors have constant spread (not fanning out), and input variables aren't too redundant with each other.</p>
+        <div class="example-box"><strong>📊 Example:</strong> Predicting house price from square footage AND number of rooms — these two are highly correlated (bigger houses have more rooms), so the model struggles to separate their individual effects — that's multicollinearity. If your prediction errors get bigger for more expensive houses, that's heteroscedasticity — fix it with robust standard errors or a different model.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> If you skip these checks, your model's estimated effects and confidence intervals can be misleading — you might think a variable matters when it doesn't, or vice versa.</div>
+        <p><strong>A little more technical (optional):</strong> The VIF (Variance Inflation Factor) flags multicollinearity — values above 5 or 10 are a warning sign. The Breusch-Pagan test formally checks for heteroscedasticity. Remedies include dropping a redundant variable, using ridge regression, or switching to heteroscedasticity-robust (HC3) standard errors.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "How do you detect multicollinearity?" — VIF, correlation matrix, condition number. "How do you fix it?" — drop variables, use PCA, or regularization.</div>
+
+        <div class="exercise">
+          <h3>Exercise 1.5 <span class="badge">medical</span> <span class="diff diff-intermediate">Intermediate</span></h3>
+          <div class="ex-desc"><strong>🏥 Medical context:</strong> Simulate BMI and blood pressure data. Fit a linear model. Check VIF and Breusch‑Pagan test.</div>
+          <div class="data-note">📦 <code>bmi &lt;- rnorm(200, 26, 4); age &lt;- rnorm(200, 50, 10); bp &lt;- 110 + 1.2*bmi + 0.3*age + rnorm(200, 0, 8)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate BMI, age, and blood pressure for 200 people, where blood pressure is genuinely driven by BMI and age.</li>
+              <li>Fit a linear model predicting blood pressure from BMI and age.</li>
+              <li>Run diagnostic checks: VIF (redundancy between inputs) and Breusch-Pagan (error-spread consistency).</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol1_5')">Show / Hide R Solution</button>
+          <div id="sol1_5" class="solution">
+            <div class="code-block">
+<span class="keyword">set.seed</span>(42)
+bmi <span class="keyword">&lt;-</span> <span class="func">rnorm</span>(200, 26, 4); age <span class="keyword">&lt;-</span> <span class="func">rnorm</span>(200, 50, 10)
+bp  <span class="keyword">&lt;-</span> 110 + 1.2*bmi + 0.3*age + <span class="func">rnorm</span>(200, 0, 8)
+df  <span class="keyword">&lt;-</span> <span class="func">data.frame</span>(bp, bmi, age)
+fit <span class="keyword">&lt;-</span> <span class="func">lm</span>(bp ~ bmi + age, data = df)         <span class="comment"># fit the linear model</span>
+<span class="keyword">library</span>(car); <span class="func">vif</span>(fit)                       <span class="comment"># check multicollinearity</span>
+<span class="keyword">library</span>(lmtest); <span class="func">bptest</span>(fit)                 <span class="comment"># check heteroscedasticity</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── CAUSAL INFERENCE ─── -->
+    <details id="causal">
+      <summary>Causal inference <span class="diff diff-advanced">Advanced</span> <span class="tag">RCT, propensity score, DiD</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>RCT (Randomized Controlled Trial)</strong> — an experiment where who gets the treatment is decided randomly, which is what makes causal claims trustworthy.</li>
+            <li><strong>Confounder</strong> — a hidden factor that affects both the treatment and the outcome, which can make a relationship look causal when it isn't.</li>
+            <li><strong>Difference-in-Differences (DiD)</strong> — comparing how much a treated group changed over time versus how much a control group changed over the same time.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Correlation isn't causation — just because two things move together doesn't mean one causes the other. The gold standard for proving causation is a <strong>randomized controlled trial (RCT)</strong>: randomly deciding who gets the treatment removes the influence of hidden confounders. When you can't randomize (e.g., studying a policy that already rolled out), you need other tools: <strong>propensity score matching</strong> tries to find "twins" — a treated person and an untreated person who look alike on everything except the treatment — to approximate what an RCT would show. <strong>Difference-in-differences</strong> compares the change over time in a treated group against the change over the same period in a similar untreated group.</p>
+        <div class="example-box"><strong>🏥 Example:</strong> A company introduces a job training program. If they could randomly assign it, that's an RCT. If they can't, they might use propensity score matching to compare similar employees, or DiD to compare earnings growth between people who got training and people who didn't, before and after the program.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Business and policy decisions usually hinge on "did X actually cause Y", not just "are X and Y related". Misreading correlation as causation is one of the most common and costly analytics mistakes.</div>
+        <p><strong>A little more technical (optional):</strong> DiD relies on the "parallel trends" assumption — that the treated and control groups would have moved similarly without the treatment. Propensity scores are usually estimated via logistic regression, then used for matching or inverse probability weighting (IPW). Sensitivity analyses (like the E-value) help gauge how strong a hidden confounder would need to be to explain away your result.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "Why can't we just use regression for causality?" — explain confounding, and when you'd reach for DiD, instrumental variables, or propensity scores instead.</div>
+
+        <div class="exercise">
+          <h3>Exercise 1.6 <span class="badge">business policy</span> <span class="diff diff-advanced">Advanced</span></h3>
+          <div class="ex-desc"><strong>🏢 Business context:</strong> A company introduces a training program in 2023. Simulate revenue for 50 treated and 50 control firms, before/after. Estimate causal effect using DiD.</div>
+          <div class="data-note">📦 data with columns: firm, year (2022/2023), treated (0/1), revenue</div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 50 firms that got the training and 50 that didn't, each measured in 2022 (before) and 2023 (after).</li>
+              <li>Build in a real effect: treated firms grow revenue an extra 15 units after training.</li>
+              <li>Fit a DiD regression, which isolates that "extra growth for treated firms" as the causal estimate.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol1_6')">Show / Hide R Solution</button>
+          <div id="sol1_6" class="solution">
+            <div class="code-block">
+<span class="keyword">set.seed</span>(123)
+n_firms <span class="keyword">&lt;-</span> 50
+firm_id <span class="keyword">&lt;-</span> <span class="func">rep</span>(1:n_firms, <span class="keyword">each</span>=2)
+year    <span class="keyword">&lt;-</span> <span class="func">rep</span>(<span class="func">c</span>(2022, 2023), n_firms)
+treated <span class="keyword">&lt;-</span> <span class="func">rep</span>(<span class="func">c</span>(<span class="func">rep</span>(1, 25), <span class="func">rep</span>(0, 25)), <span class="keyword">each</span>=2)
+revenue <span class="keyword">&lt;-</span> 100 + 5*(year-2022) + 15*treated*(year-2022) + <span class="func">rnorm</span>(n_firms*2, 0, 10)
+df <span class="keyword">&lt;-</span> <span class="func">data.frame</span>(firm_id, year, treated, revenue)
+did_model <span class="keyword">&lt;-</span> <span class="func">lm</span>(revenue ~ treated + <span class="func">as.factor</span>(year) + treated:<span class="func">as.factor</span>(year), data = df)
+<span class="func">summary</span>(did_model)   <span class="comment"># the interaction term (~15) is the causal DiD estimate</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+    <p style="text-align:right; margin-top:0.5rem;"><a class="back-to-top" href="#top">↑ back to top</a></p>
+  </div>
+
+  <!-- ============================================================ -->
+  <!--  SECTION 2: MACHINE LEARNING  (concepts + exercises)          -->
+  <!-- ============================================================ -->
+  <div class="section" id="ml-section">
+    <div class="section-title">🤖 2. Machine Learning / Data Mining <span class="tagline">teaching + practice</span></div>
+
+    <!-- ─── RF / GBM / NN ─── -->
+    <details id="ensembles">
+      <summary>Random Forest · Gradient Boosting · Neural Nets <span class="diff diff-intermediate">Intermediate</span> <span class="tag">ensemble & deep</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Decision tree</strong> — a model that predicts by asking a series of yes/no questions, like a flowchart.</li>
+            <li><strong>Ensemble</strong> — combining many models together, usually producing better predictions than any single one alone.</li>
+            <li><strong>AUC</strong> — a score from 0.5 (random guessing) to 1 (perfect) measuring how well a model separates two classes.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> <strong>Random Forest (RF)</strong> builds many decision trees, each on a slightly different random subset of data, and averages their predictions ("bagging") — this reduces variance. <strong>Gradient Boosting</strong> builds trees one at a time, and each new tree specifically tries to fix the mistakes of the trees before it — this reduces bias. <strong>Neural networks</strong> are built from layers of simple connected units ("neurons") that combine to learn complex patterns, and they especially shine on images, text, and audio.</p>
+        <div class="example-box"><strong>🌲 Example:</strong> Predicting loan default: Random Forest gives robust, hard-to-overfit predictions. XGBoost (a popular gradient boosting library) often wins competitions on spreadsheet-style ("tabular") data. Neural networks tend to dominate when the input is an image or block of text.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> These three families cover the large majority of real-world predictive modeling. Knowing which family fits your data type and size is one of the most practical skills in applied ML.</div>
+        <p><strong>A little more technical (optional):</strong> RF uses bootstrap sampling (random resampling with replacement) plus random feature subsets at each split. Gradient boosting (XGBoost, LightGBM) fits each new tree to the gradient of the loss function. Neural nets learn via backpropagation, with choices like activation functions and optimizers (e.g., Adam) shaping how training proceeds.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "When would you use XGBoost vs Random Forest?" — XGBoost often wins on tabular data, but RF is more robust to overfitting and easier to tune out of the box.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.1 <span class="badge">credit risk</span> <span class="diff diff-intermediate">Intermediate</span></h3>
+          <div class="ex-desc"><strong>🏦 Business context:</strong> Simulate a credit default dataset (1,000 rows, 10 features). Train RF and XGBoost. Compare AUC and feature importance.</div>
+          <div class="data-note">📦 Simulated using <code>mlbench::mlbench.twonorm()</code> or custom binary data.</div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 1,000 loan applicants with 10 random features, where default risk actually depends on the first two features.</li>
+              <li>Split into training (700) and testing (300) sets.</li>
+              <li>Train a Random Forest and an XGBoost model on the training data.</li>
+              <li>Compare how well each model ranks risky vs. safe applicants (AUC) on the unseen test data.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_1')">Show / Hide R Solution</button>
+          <div id="sol2_1" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(randomForest); <span class="keyword">library</span>(xgboost); <span class="keyword">library</span>(caret)
+<span class="keyword">set.seed</span>(42); n <span class="keyword">&lt;-</span> 1000; p <span class="keyword">&lt;-</span> 10
+X <span class="keyword">&lt;-</span> <span class="func">matrix</span>(<span class="func">rnorm</span>(n*p), ncol=p)         <span class="comment"># 10 random features</span>
+y <span class="keyword">&lt;-</span> <span class="func">rbinom</span>(n, 1, <span class="func">plogis</span>(X[,1] + X[,2]*0.5 - 1))  <span class="comment"># default depends on features 1 & 2</span>
+df <span class="keyword">&lt;-</span> <span class="func">as.data.frame</span>(X); df<span class="keyword">$</span>y <span class="keyword">&lt;-</span> <span class="func">as.factor</span>(y)
+train_idx <span class="keyword">&lt;-</span> <span class="func">sample</span>(1:n, 700); train <span class="keyword">&lt;-</span> df[train_idx,]; test <span class="keyword">&lt;-</span> df[-train_idx,]
+rf_fit <span class="keyword">&lt;-</span> <span class="func">randomForest</span>(y ~ ., data = train, ntree=100)
+rf_pred <span class="keyword">&lt;-</span> <span class="func">predict</span>(rf_fit, test, type=<span class="string">"prob"</span>)[,2]
+xgb_train <span class="keyword">&lt;-</span> <span class="func">xgb.DMatrix</span>(<span class="func">as.matrix</span>(train[,1:10]), label=<span class="func">as.numeric</span>(train<span class="keyword">$</span>y)-1)
+xgb_test  <span class="keyword">&lt;-</span> <span class="func">xgb.DMatrix</span>(<span class="func">as.matrix</span>(test[,1:10]))
+xgb_fit <span class="keyword">&lt;-</span> <span class="func">xgb.train</span>(data=xgb_train, nrounds=50, params=<span class="func">list</span>(objective=<span class="string">"binary:logistic"</span>))
+xgb_pred <span class="keyword">&lt;-</span> <span class="func">predict</span>(xgb_fit, xgb_test)
+<span class="func">cat</span>(<span class="string">"RF AUC:"</span>, <span class="func">roc</span>(test<span class="keyword">$</span>y, rf_pred)<span class="keyword">$</span>auc, <span class="string">"\n"</span>)
+<span class="func">cat</span>(<span class="string">"XGB AUC:"</span>, <span class="func">roc</span>(<span class="func">as.numeric</span>(test<span class="keyword">$</span>y)-1, xgb_pred)<span class="keyword">$</span>auc, <span class="string">"\n"</span>)
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── OVERFITTING ─── -->
+    <details id="overfitting">
+      <summary>Overfitting prevention <span class="diff diff-beginner">Beginner</span> <span class="tag">regularization, CV</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Regularization</strong> — a penalty added during training that discourages the model from becoming overly complex.</li>
+            <li><strong>Cross-validation (CV)</strong> — repeatedly splitting your data into different train/validation chunks to get a more reliable estimate of real-world performance.</li>
+            <li><strong>Hyperparameter</strong> — a setting you choose before training (like how strong the regularization penalty is), as opposed to something the model learns on its own.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Overfitting is when a model memorizes the training data — including its random noise — instead of learning the true underlying pattern, so it performs worse on new data. <strong>Regularization</strong> (L1/L2) adds a penalty that discourages the model from relying too heavily on any one feature. <strong>Cross-validation</strong> repeatedly splits the data into different training/validation folds so you get a trustworthy estimate of how the model will perform on data it hasn't seen.</p>
+        <div class="example-box"><strong>🧹 Example:</strong> Lasso (L1 penalty) can shrink unhelpful features' coefficients all the way to zero — effectively doing feature selection for you. Ridge (L2 penalty) shrinks all coefficients toward zero but rarely to exactly zero. In 5-fold CV, you train on 4/5 of the data and validate on the remaining 1/5, rotating which fold is held out each time.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Overfitting is probably the single most common beginner mistake in machine learning — a model that looks great in testing but fails in the real world. These tools are the standard defense against it.</div>
+        <p><strong>A little more technical (optional):</strong> L1 penalty = <span class="code-inline">λΣ|w|</span>, L2 penalty = <span class="code-inline">λΣw²</span>, where λ controls penalty strength. Typical CV uses k=5 or k=10 folds; you pick the hyperparameters that minimize average validation error across folds.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "How do you know if your model is overfitting?" — compare training vs. validation performance; a big gap is a red flag. "How do you fix it?" — regularization, more data, a simpler model, early stopping, or cross-validation.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.2 <span class="badge">regularization</span> <span class="diff diff-beginner">Beginner</span></h3>
+          <div class="ex-desc"><strong>📊 Context:</strong> Simulate a dataset with 50 predictors and 200 rows (many noise features). Fit Lasso and Ridge. Compare coefficients and CV error.</div>
+          <div class="data-note">📦 <code>X &lt;- matrix(rnorm(200*50), ncol=50); y &lt;- X[,1]*2 + X[,2]*1.5 + rnorm(200)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 200 rows with 50 features, where only the first two features actually matter (the other 48 are pure noise).</li>
+              <li>Fit Lasso (should zero out most of the 48 noise features) and Ridge (should shrink all 50, but not to zero).</li>
+              <li>Compare which one better identifies the true, informative features.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_2')">Show / Hide R Solution</button>
+          <div id="sol2_2" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(glmnet)
+<span class="keyword">set.seed</span>(42)
+X <span class="keyword">&lt;-</span> <span class="func">matrix</span>(<span class="func">rnorm</span>(200*50), ncol=50)
+y <span class="keyword">&lt;-</span> X[,1]*2 + X[,2]*1.5 + <span class="func">rnorm</span>(200)
+cv_lasso <span class="keyword">&lt;-</span> <span class="func">cv.glmnet</span>(X, y, alpha=1)     <span class="comment"># alpha=1 -> Lasso (L1)</span>
+cv_ridge <span class="keyword">&lt;-</span> <span class="func">cv.glmnet</span>(X, y, alpha=0)     <span class="comment"># alpha=0 -> Ridge (L2)</span>
+<span class="func">coef</span>(cv_lasso, s=<span class="string">"lambda.min"</span>)  <span class="comment"># mostly zeros -- sparse, easy to interpret</span>
+<span class="func">coef</span>(cv_ridge, s=<span class="string">"lambda.min"</span>)  <span class="comment"># small but nonzero everywhere -- dense</span>
+<span class="func">cat</span>(<span class="string">"Lasso min MSE:"</span>, <span class="func">min</span>(cv_lasso<span class="keyword">$</span>cvm), <span class="string">"\n"</span>)
+<span class="func">cat</span>(<span class="string">"Ridge min MSE:"</span>, <span class="func">min</span>(cv_ridge<span class="keyword">$</span>cvm), <span class="string">"\n"</span>)
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── EVALUATION METRICS ─── -->
+    <details id="metrics">
+      <summary>Model evaluation metrics <span class="diff diff-beginner">Beginner</span> <span class="tag">AUC, F1, RMSE</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Precision</strong> — of everything the model flagged as positive, what fraction actually was positive.</li>
+            <li><strong>Recall</strong> — of everything that actually was positive, what fraction the model caught.</li>
+            <li><strong>F1 score</strong> — a single number that balances precision and recall.</li>
+            <li><strong>RMSE</strong> — a typical-sized error, in the original units, for a model that predicts numbers.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> You need a way to score how good a model is. For classification (predicting categories): <strong>AUC</strong> measures how well the model ranks positives above negatives, on a 0.5 (random) to 1 (perfect) scale. <strong>F1</strong> balances precision (avoiding false alarms) and recall (avoiding missed cases) into one number. For regression (predicting numbers): <strong>RMSE</strong> tells you the typical size of your prediction error, in the same units as what you're predicting (e.g., dollars).</p>
+        <div class="example-box"><strong>📏 Example:</strong> Fraud detection (rare positive class): use F1, because plain accuracy can be misleading — a model that predicts "not fraud" for everyone would still be 98% accurate but useless. Predicting churn: AUC works well. Predicting house price: RMSE in dollars tells a business person directly "our predictions are typically off by about $15,000".</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Picking the wrong metric can make a bad model look great, or a good model look bad. Matching the metric to the real business cost of mistakes (false positives vs. false negatives) is a core applied ML skill.</div>
+        <p><strong>A little more technical (optional):</strong> F1 = 2×Precision×Recall / (Precision+Recall). RMSE = sqrt(mean((y − ŷ)²)). For heavily imbalanced data, precision-recall AUC is often more informative than standard ROC-AUC.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "For a classification problem with imbalanced classes, which metric do you choose?" — F1 or PR-AUC over plain accuracy; be ready to explain the precision/recall tradeoff.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.3 <span class="badge">fraud detection</span> <span class="diff diff-beginner">Beginner</span></h3>
+          <div class="ex-desc"><strong>💳 Context:</strong> Fraud detection with 2% fraud. Simulate predictions. Compute accuracy, precision, recall, F1, AUC. Discuss which metric is most appropriate.</div>
+          <div class="data-note">📦 <code>y_true &lt;- rbinom(1000, 1, 0.02); y_pred_probs &lt;- runif(1000)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 1,000 transactions where 2% are truly fraudulent.</li>
+              <li>Simulate a (deliberately random/useless) model's predicted probabilities, to show why accuracy alone can be misleading.</li>
+              <li>Compute a full set of metrics — accuracy, precision, recall, F1, AUC — so you can compare them side by side.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_3')">Show / Hide R Solution</button>
+          <div id="sol2_3" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(caret); <span class="keyword">library</span>(pROC)
+<span class="keyword">set.seed</span>(42)
+y_true <span class="keyword">&lt;-</span> <span class="func">rbinom</span>(1000, 1, 0.02)
+y_pred_probs <span class="keyword">&lt;-</span> <span class="func">runif</span>(1000)               <span class="comment"># a random, uninformative "model"</span>
+y_pred <span class="keyword">&lt;-</span> <span class="func">ifelse</span>(y_pred_probs > 0.5, 1, 0)
+cm <span class="keyword">&lt;-</span> <span class="func">confusionMatrix</span>(<span class="func">as.factor</span>(y_pred), <span class="func">as.factor</span>(y_true), positive=<span class="string">"1"</span>)
+<span class="func">print</span>(cm)                                    <span class="comment"># shows accuracy, precision, recall, etc.</span>
+<span class="func">cat</span>(<span class="string">"AUC:"</span>, <span class="func">auc</span>(<span class="func">roc</span>(y_true, y_pred_probs)), <span class="string">"\n"</span>)
+<span class="comment"># Notice accuracy will look deceptively high (because fraud is rare)</span>
+<span class="comment"># while F1 and AUC reveal this random model is actually useless.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── FEATURE ENGINEERING ─── -->
+    <details id="features">
+      <summary>Feature engineering & selection <span class="diff diff-intermediate">Intermediate</span> <span class="tag">transformations, importance</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Feature engineering</strong> — creating new, more useful input columns from your raw data.</li>
+            <li><strong>Feature selection</strong> — choosing which input columns are actually worth keeping.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Raw data is rarely in the ideal format for a model. Feature engineering means transforming or combining raw columns into new, more informative ones. Feature selection means narrowing down to the columns that actually help — dropping the rest reduces noise and makes the model easier to understand.</p>
+        <div class="example-box"><strong>⚙️ Example:</strong> From a raw "timestamp" column, you might create new features like hour-of-day, day-of-week, and a holiday flag. For selection, you could look at correlation with the outcome, use Random Forest's built-in importance scores, or let Lasso automatically zero out unhelpful features.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> In practice, thoughtful feature engineering often improves model performance more than switching to a fancier algorithm. It's one of the highest-leverage skills in applied ML.</div>
+        <p><strong>A little more technical (optional):</strong> Beyond domain-knowledge features, you can add interaction terms (feature A × feature B) or polynomial terms. Selection techniques include recursive feature elimination, SHAP importance values, and embedded methods like L1 regularization.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "How would you handle a dataset with 1,000 features?" — mention feature selection, PCA (dimensionality reduction), or regularization, and emphasize domain knowledge and interpretability.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.4 <span class="badge">churn</span> <span class="diff diff-intermediate">Intermediate</span></h3>
+          <div class="ex-desc"><strong>📱 Business context:</strong> Telecom churn data. Create new features from a timestamp (hour, day of week, holiday). Use Lasso for feature selection.</div>
+          <div class="data-note">📦 <code>timestamp &lt;- seq(as.Date("2023-01-01"), by="day", length.out=500)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Build a dataset of 500 days, with a random churn flag and some engineered date-based features (hour, weekday, is-weekend) plus a couple of behavioral features (calls, minutes).</li>
+              <li>Run Lasso to see which of these features Lasso considers worth keeping (nonzero coefficients).</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_4')">Show / Hide R Solution</button>
+          <div id="sol2_4" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(lubridate); <span class="keyword">library</span>(glmnet)
+<span class="keyword">set.seed</span>(42)
+dates <span class="keyword">&lt;-</span> <span class="func">seq</span>(<span class="func">as.Date</span>(<span class="string">"2023-01-01"</span>), by=<span class="string">"day"</span>, length.out=500)
+churn <span class="keyword">&lt;-</span> <span class="func">rbinom</span>(500, 1, 0.15)
+df <span class="keyword">&lt;-</span> <span class="func">data.frame</span>(dates, churn)
+df<span class="keyword">$</span>hour    <span class="keyword">&lt;-</span> <span class="func">hour</span>(df<span class="keyword">$</span>dates); df<span class="keyword">$</span>wday <span class="keyword">&lt;-</span> <span class="func">wday</span>(df<span class="keyword">$</span>dates)
+df<span class="keyword">$</span>is_weekend <span class="keyword">&lt;-</span> <span class="func">ifelse</span>(df<span class="keyword">$</span>wday <span class="keyword">%in%</span> <span class="func">c</span>(1,7), 1, 0)
+df<span class="keyword">$</span>calls <span class="keyword">&lt;-</span> <span class="func">rpois</span>(500, 5); df<span class="keyword">$</span>minutes <span class="keyword">&lt;-</span> <span class="func">rnorm</span>(500, 100, 30)
+X <span class="keyword">&lt;-</span> <span class="func">as.matrix</span>(df[, <span class="func">c</span>(<span class="string">"hour"</span>,<span class="string">"wday"</span>,<span class="string">"is_weekend"</span>,<span class="string">"calls"</span>,<span class="string">"minutes"</span>)])
+cv_lasso <span class="keyword">&lt;-</span> <span class="func">cv.glmnet</span>(X, df<span class="keyword">$</span>churn, alpha=1, family=<span class="string">"binomial"</span>)
+<span class="func">coef</span>(cv_lasso, s=<span class="string">"lambda.min"</span>)
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── CLUSTERING ─── -->
+    <details id="clustering">
+      <summary>Clustering methods <span class="diff diff-beginner">Beginner</span> <span class="tag">K‑means, hierarchical</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Clustering</strong> — grouping similar data points together without being told the "right answer" in advance (this is called "unsupervised learning").</li>
+            <li><strong>K-means</strong> — a clustering method that partitions data into K groups by repeatedly assigning points to the nearest group center.</li>
+            <li><strong>Dendrogram</strong> — a tree diagram showing how hierarchical clustering merges points step by step.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Clustering finds natural groupings in data without pre-labeled categories. <strong>K-means</strong> picks K group centers, assigns each point to its nearest center, then updates the centers and repeats until things stabilize. <strong>Hierarchical clustering</strong> instead builds a tree (a "dendrogram") showing how points merge together at different levels of similarity, which is helpful for deciding how many groups (K) actually makes sense.</p>
+        <div class="example-box"><strong>👥 Example:</strong> Customer segmentation: K-means with K=3 might find "budget shoppers", "premium shoppers", and "occasional shoppers" based on spending, frequency, and tenure. A dendrogram can help you visually decide whether 3, 4, or 5 groups fits the data best.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Clustering is one of the most widely used unsupervised techniques — customer segmentation, anomaly detection, and image compression all lean on it.</div>
+        <p><strong>A little more technical (optional):</strong> K-means minimizes total within-cluster variance ("inertia"). Choosing K is commonly done with the "elbow method" (looking for where adding more clusters stops helping much) or the silhouette score (how well-separated the clusters are). K-means assumes roughly round, similarly-sized clusters and is sensitive to feature scaling.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "How do you choose K in K-means?" — elbow method, silhouette score, or gap statistic. "What are the limitations of K-means?" — assumes spherical clusters, sensitive to scaling, requires choosing K up front.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.5 <span class="badge">customer segmentation</span> <span class="diff diff-beginner">Beginner</span></h3>
+          <div class="ex-desc"><strong>🛍️ Business context:</strong> Customer data with 3 features (spending, frequency, tenure). Apply K‑means and hierarchical. Determine optimal K using elbow and silhouette.</div>
+          <div class="data-note">📦 <code>data &lt;- data.frame(spending=rnorm(300, 50, 15), frequency=rnorm(300, 20, 8), tenure=rnorm(300, 30, 12))</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 300 customers with 3 features, then scale them (put all features on a comparable range) since K-means is sensitive to different units.</li>
+              <li>Run K-means for K = 1 to 10, and plot the "elbow" to see where adding more clusters stops helping much.</li>
+              <li>Fit K-means with K=3 and check the silhouette score to see how well-separated the clusters are.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_5')">Show / Hide R Solution</button>
+          <div id="sol2_5" class="solution">
+            <div class="code-block">
+<span class="keyword">set.seed</span>(42)
+df <span class="keyword">&lt;-</span> <span class="func">data.frame</span>(spending=<span class="func">rnorm</span>(300,50,15), frequency=<span class="func">rnorm</span>(300,20,8), tenure=<span class="func">rnorm</span>(300,30,12))
+df_scaled <span class="keyword">&lt;-</span> <span class="func">scale</span>(df)                        <span class="comment"># put features on a comparable scale</span>
+wss <span class="keyword">&lt;-</span> <span class="func">sapply</span>(1:10, <span class="keyword">function</span>(k) <span class="func">kmeans</span>(df_scaled, k, nstart=25)<span class="keyword">$</span>tot.withinss)
+<span class="func">plot</span>(1:10, wss, type=<span class="string">"b"</span>, main=<span class="string">"Elbow"</span>)   <span class="comment"># look for the "bend" in the curve</span>
+<span class="keyword">library</span>(cluster)
+km <span class="keyword">&lt;-</span> <span class="func">kmeans</span>(df_scaled, 3, nstart=25)
+sil <span class="keyword">&lt;-</span> <span class="func">silhouette</span>(km<span class="keyword">$</span>cluster, <span class="func">dist</span>(df_scaled)); <span class="func">summary</span>(sil)
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── RECOMMENDATION SYSTEMS ─── -->
+    <details id="recsys">
+      <summary>Recommendation systems <span class="diff diff-advanced">Advanced</span> <span class="tag">collaborative, matrix factorization</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Collaborative filtering</strong> — recommending items based on what similar users liked, rather than the item's own content.</li>
+            <li><strong>Matrix factorization</strong> — a technique that decomposes a big, mostly-empty user-item ratings table into smaller pieces that can predict the missing ratings.</li>
+            <li><strong>Cold start</strong> — the problem of having no data yet for a new user or new item.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Recommendation systems predict what a user might like. <strong>Collaborative filtering</strong> works on the idea "people similar to you liked this". <strong>Matrix factorization</strong> takes the giant table of users × items (mostly empty, since no one has rated everything) and finds a small number of hidden "taste" factors that explain the ratings we do have, then uses those to predict the missing ones.</p>
+        <div class="example-box"><strong>🎬 Example:</strong> Netflix has a huge user-movie ratings table with almost all entries missing (most people haven't rated most movies). Matrix factorization learns hidden factors — maybe one factor roughly captures "how much action vs. drama" — and uses them to fill in a prediction for movies you haven't rated yet.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Recommendation systems power a huge share of consumer tech — streaming, e-commerce, social feeds — making this a widely applicable and well-paid specialty within ML.</div>
+        <p><strong>A little more technical (optional):</strong> Common approaches include SVD, Funk-SVD, and ALS (Alternating Least Squares) for implicit feedback. The cold-start problem (no history for a new user or item) is usually handled with content-based features or a hybrid approach.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "How would you build a recommendation system for a new user with no history?" — mention the cold-start problem and content-based or demographic fallbacks.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.6 <span class="badge">movie ratings</span> <span class="diff diff-advanced">Advanced</span></h3>
+          <div class="ex-desc"><strong>🎬 Context:</strong> Simulate a user‑item matrix (100 users × 20 items) with missing ratings. Apply matrix factorization (SVD) to predict missing ratings. Evaluate RMSE.</div>
+          <div class="data-note">📦 <code>ratings &lt;- matrix(rnorm(2000, 3, 1), nrow=100); ratings[runif(2000) < 0.3] <- NA</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate ratings from 100 users on 20 items, then randomly hide 30% of them (as if those users never rated those items).</li>
+              <li>Train an SVD-based recommender on the known ratings.</li>
+              <li>Evaluate how close its predicted ratings are to the true (hidden) ones.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_6')">Show / Hide R Solution</button>
+          <div id="sol2_6" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(recommenderlab)
+<span class="keyword">set.seed</span>(42)
+ratings <span class="keyword">&lt;-</span> <span class="func">matrix</span>(<span class="func">rnorm</span>(2000, 3, 1), nrow=100)
+<span class="func">colnames</span>(ratings) <span class="keyword">&lt;-</span> <span class="func">paste0</span>(<span class="string">"item"</span>,1:20); <span class="func">rownames</span>(ratings) <span class="keyword">&lt;-</span> <span class="func">paste0</span>(<span class="string">"user"</span>,1:100)
+ratings[<span class="func">runif</span>(2000) < 0.3] <span class="keyword">&lt;-</span> NA          <span class="comment"># hide 30% of ratings</span>
+rrm <span class="keyword">&lt;-</span> <span class="func">as</span>(ratings, <span class="string">"realRatingMatrix"</span>)
+rec_svd <span class="keyword">&lt;-</span> <span class="func">Recommender</span>(rrm, method = <span class="string">"SVD"</span>)
+scheme <span class="keyword">&lt;-</span> <span class="func">evaluationScheme</span>(rrm, method=<span class="string">"split"</span>, train=0.8)
+ev <span class="keyword">&lt;-</span> <span class="func">evaluate</span>(scheme, method=<span class="string">"SVD"</span>, type=<span class="string">"ratings"</span>)
+<span class="func">avg</span>(ev)                                    <span class="comment"># shows RMSE and other accuracy measures</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── IMBALANCED / MISSING / TS ─── -->
+    <details id="imbalanced">
+      <summary>Imbalanced data · missing values · time series <span class="diff diff-advanced">Advanced</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Imbalanced data</strong> — when one outcome category is much rarer than the other(s), like fraud vs. non-fraud.</li>
+            <li><strong>SMOTE</strong> — a technique that creates synthetic examples of the rare class so the model sees it more often during training.</li>
+            <li><strong>Imputation</strong> — filling in missing values with a reasonable estimate instead of deleting the row.</li>
+            <li><strong>ARIMA</strong> — a classic model for forecasting time series data (data collected over time, like daily sales).</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Three common real-world data headaches, often together. <strong>Imbalanced data</strong> (e.g., 1% fraud) can trick models into just predicting the majority class every time — resampling techniques like SMOTE, or using class weights, help fix this. <strong>Missing values</strong> can be imputed (filled in using the mean, median, or a small predictive model) or, in some cases, the rows can be dropped. <strong>Time series</strong> data has its own patterns — trends (long-term direction), seasonality (repeating cycles), and autocorrelation (today's value relates to yesterday's).</p>
+        <div class="example-box"><strong>📅 Example:</strong> Credit card fraud (1% positive class): SMOTE creates synthetic fraud examples so the model doesn't just learn to predict "not fraud" every time. Missing salary values might be imputed using the median salary for that job title. For forecasting next month's sales, an ARIMA or Prophet model captures trend and seasonality.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> Real-world data is messy in exactly these ways almost every single time — knowing these fixes is often what separates a working model from a broken one.</div>
+        <p><strong>A little more technical (optional):</strong> SMOTE generates synthetic minority-class points by interpolating between real ones. For time series, you typically need to check for stationarity (whether statistical properties stay stable over time), examine ACF/PACF plots, and use time-ordered (not random) cross-validation.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "How do you handle missing data?" — mention deletion, imputation (mean/median/mode, regression, KNN), or models that natively tolerate missing values (like XGBoost).</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.7 <span class="badge">mixed</span> <span class="diff diff-advanced">Advanced</span></h3>
+          <div class="ex-desc"><strong>📊 Context:</strong> A dataset with 5% fraud, 15% missing values, and a time component. Apply SMOTE for balancing, impute missing values, and fit an ARIMA model.</div>
+          <div class="data-note">📦 Simulated with date, fraud_flag, and 3 features with NAs</div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 500 days of data with 3 features, a 5% fraud rate, and 15% of one feature randomly missing.</li>
+              <li>Fill in the missing values using predictive imputation (<span class="code-inline">mice</span>).</li>
+              <li>Use SMOTE to create synthetic fraud examples so the classes are more balanced.</li>
+              <li>Fit an ARIMA model to forecast the next 10 days of one feature.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_7')">Show / Hide R Solution</button>
+          <div id="sol2_7" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(smotefamily); <span class="keyword">library</span>(forecast); <span class="keyword">library</span>(mice)
+<span class="keyword">set.seed</span>(42); n <span class="keyword">&lt;-</span> 500
+df <span class="keyword">&lt;-</span> <span class="func">data.frame</span>(date=<span class="func">seq</span>(<span class="func">as.Date</span>(<span class="string">"2023-01-01"</span>), by=<span class="string">"day"</span>, length.out=n),
+                 feature1=<span class="func">rnorm</span>(n,10,3), feature2=<span class="func">rnorm</span>(n,5,2), feature3=<span class="func">rnorm</span>(n,8,4),
+                 fraud=<span class="func">rbinom</span>(n,1,0.05))
+df<span class="keyword">$</span>feature1[<span class="func">sample</span>(1:n, n*0.15)] <span class="keyword">&lt;-</span> NA   <span class="comment"># randomly hide 15% of feature1</span>
+imp <span class="keyword">&lt;-</span> <span class="func">mice</span>(df[,<span class="func">c</span>(<span class="string">"feature1"</span>,<span class="string">"feature2"</span>,<span class="string">"feature3"</span>)], m=1, method=<span class="string">"pmm"</span>, printFlag=F)
+df_imp <span class="keyword">&lt;-</span> <span class="func">complete</span>(imp)                     <span class="comment"># dataset with missing values filled in</span>
+smote_result <span class="keyword">&lt;-</span> <span class="func">SMOTE</span>(df_imp, df<span class="keyword">$</span>fraud, K=5, dup_size=3)
+<span class="func">table</span>(smote_result<span class="keyword">$</span>data<span class="keyword">$</span>class)          <span class="comment"># classes are now more balanced</span>
+ts_data <span class="keyword">&lt;-</span> <span class="func">ts</span>(df_imp<span class="keyword">$</span>feature1, frequency=7)   <span class="comment"># weekly seasonality</span>
+<span class="func">forecast</span>(<span class="func">auto.arima</span>(ts_data), h=10)          <span class="comment"># forecast next 10 days</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── PRODUCTION / MLOPS ─── -->
+    <details id="mlops">
+      <summary>Productionize a model · MLOps <span class="diff diff-advanced">Advanced</span> <span class="tag">deployment, monitoring</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Deployment</strong> — making a trained model available so a real application can use it to get live predictions.</li>
+            <li><strong>API</strong> — a way for other software to send data to your model and get a prediction back, usually over the web.</li>
+            <li><strong>Drift</strong> — when the real-world data starts looking different from the data the model was trained on, degrading its accuracy over time.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Building a model in a notebook is only half the job — "productionizing" it means packaging it so a real application can use it reliably, and then watching it over time. <strong>MLOps</strong> is essentially DevOps (software engineering practices for reliability and automation) applied to machine learning.</p>
+        <div class="example-box"><strong>🚀 Example:</strong> You might serve a model behind a small web API, log every prediction it makes, and set up alerts for "drift" — when incoming data starts looking meaningfully different from the training data, which is often an early warning that accuracy is degrading.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> A model that never leaves a notebook creates no business value. Understanding the basics of deployment and monitoring is what turns a data science exercise into a product.</div>
+        <p><strong>A little more technical (optional):</strong> Common tools include Docker/Kubernetes for packaging and scaling, MLflow for model versioning, and Airflow/Kubeflow for pipeline orchestration. Monitoring typically tracks live accuracy, latency, and data drift (often measured with the Population Stability Index, PSI).</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "How would you monitor a model in production?" — track performance metrics, data drift (PSI), concept drift, and have a plan for retraining.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.8 <span class="badge">serving</span> <span class="diff diff-advanced">Advanced</span></h3>
+          <div class="ex-desc"><strong>🚀 Context:</strong> Write a simple R script that trains a model, saves it (RDS), and creates a <code>plumber</code> API for serving predictions. Include a drift monitoring function.</div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Train a small Random Forest model and save it to disk as a reusable file.</li>
+              <li>Define a tiny web API endpoint (<span class="code-inline">/predict</span>) that loads the saved model and returns a prediction for any two input numbers you send it.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_8')">Show / Hide R Solution</button>
+          <div id="sol2_8" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(plumber); <span class="keyword">library</span>(randomForest)
+<span class="keyword">set.seed</span>(42)
+train_df <span class="keyword">&lt;-</span> <span class="func">data.frame</span>(x1=<span class="func">rnorm</span>(1000), x2=<span class="func">rnorm</span>(1000), y=<span class="func">rbinom</span>(1000,1,0.5))
+model <span class="keyword">&lt;-</span> <span class="func">randomForest</span>(<span class="func">as.factor</span>(y) ~ x1 + x2, data=train_df, ntree=100)
+<span class="func">saveRDS</span>(model, <span class="string">"model.rds"</span>)                <span class="comment"># save the trained model to a file</span>
+<span class="comment"># --- separate file: plumber.R ---</span>
+<span class="comment">#* @param x1 numeric</span>
+<span class="comment">#* @param x2 numeric</span>
+<span class="comment">#* @get /predict</span>
+<span class="keyword">function</span>(x1, x2) {
+  model <span class="keyword">&lt;-</span> <span class="func">readRDS</span>(<span class="string">"model.rds"</span>)             <span class="comment"># load the saved model</span>
+  newdata <span class="keyword">&lt;-</span> <span class="func">data.frame</span>(x1=<span class="func">as.numeric</span>(x1), x2=<span class="func">as.numeric</span>(x2))
+  <span class="func">predict</span>(model, newdata, type=<span class="string">"prob"</span>)[,2]  <span class="comment"># return the predicted probability</span>
+}
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── BAGGING VS BOOSTING ─── -->
+    <details id="bagging">
+      <summary>Bagging vs Boosting <span class="diff diff-beginner">Beginner</span> <span class="tag">ensemble differences</span></summary>
+      <div class="content">
+        <div class="keywords-box"><strong>🔑 New words here:</strong>
+          <ul>
+            <li><strong>Bagging</strong> — training many models in parallel on random subsets of data, then averaging their predictions.</li>
+            <li><strong>Boosting</strong> — training models one after another, where each new one focuses on fixing the previous ones' mistakes.</li>
+          </ul>
+        </div>
+        <p><strong>Beginner explanation:</strong> Both are ways of combining many simple models into a stronger one, but they work very differently. <strong>Bagging</strong> (Bootstrap Aggregating) trains many models independently and in parallel on random subsets of the data, then averages their outputs — this mainly reduces variance. <strong>Boosting</strong> trains models one at a time in sequence, where each new model specifically tries to correct the mistakes the previous ones made — this mainly reduces bias.</p>
+        <div class="example-box"><strong>⚔️ Example:</strong> Random Forest = bagging applied to decision trees. AdaBoost and XGBoost = boosting applied to decision trees. Bagging tends to be more robust and harder to overfit; boosting can achieve stronger accuracy but needs more careful tuning to avoid overfitting.</div>
+        <div class="why-it-matters"><strong>🧭 Why it matters:</strong> These two ideas underlie the majority of top-performing "tabular data" models used in industry today — understanding the difference helps you choose and tune the right one.</div>
+        <p><strong>A little more technical (optional):</strong> Bagging uses bootstrapped samples (random resampling with replacement) and independent base learners. Boosting uses weighted data points and sequential learners, combined with a "learning rate" that controls how much each new model corrects the previous ensemble.</p>
+        <div class="interview-tip"><strong>💡 Good to know for interviews:</strong> "Explain bagging vs boosting like I'm 5." — bagging is like a panel of independent experts voting; boosting is like a chain of students where each one specifically studies what the last one got wrong.</div>
+
+        <div class="exercise">
+          <h3>Exercise 2.9 <span class="badge">comparison</span> <span class="diff diff-beginner">Beginner</span></h3>
+          <div class="ex-desc"><strong>⚔️ Context:</strong> Simulate a dataset with 5 informative and 5 noise features. Compare bagging (RF) vs boosting (XGBoost) in test error and training time.</div>
+          <div class="data-note">📦 <code>X &lt;- matrix(rnorm(500*10), ncol=10); y &lt;- X[,1] + X[,2]*2 + rnorm(500)</code></div>
+          <div class="step-by-step"><strong>🪜 What the code below will do, in plain English:</strong>
+            <ol>
+              <li>Simulate 500 rows with 10 features, where only the first two actually drive the outcome.</li>
+              <li>Train a Random Forest (bagging) and an XGBoost model (boosting) on the same training split.</li>
+              <li>Compare their prediction error and how long each took to train.</li>
+            </ol>
+          </div>
+          <button class="solution-toggle" onclick="toggleSolution('sol2_9')">Show / Hide R Solution</button>
+          <div id="sol2_9" class="solution">
+            <div class="code-block">
+<span class="keyword">library</span>(randomForest); <span class="keyword">library</span>(xgboost); <span class="keyword">library</span>(microbenchmark)
+<span class="keyword">set.seed</span>(42)
+X <span class="keyword">&lt;-</span> <span class="func">matrix</span>(<span class="func">rnorm</span>(500*10), ncol=10); y <span class="keyword">&lt;-</span> X[,1] + X[,2]*2 + <span class="func">rnorm</span>(500)
+train_idx <span class="keyword">&lt;-</span> <span class="func">sample</span>(1:500, 350)
+X_train <span class="keyword">&lt;-</span> X[train_idx,]; y_train <span class="keyword">&lt;-</span> y[train_idx]
+X_test  <span class="keyword">&lt;-</span> X[-train_idx,]; y_test  <span class="keyword">&lt;-</span> y[-train_idx]
+rf_time <span class="keyword">&lt;-</span> <span class="func">system.time</span>(rf_fit <span class="keyword">&lt;-</span> <span class="func">randomForest</span>(X_train, y_train, ntree=200))[3]
+rf_mse <span class="keyword">&lt;-</span> <span class="func">mean</span>((<span class="func">predict</span>(rf_fit, X_test) - y_test)^2)
+xgb_time <span class="keyword">&lt;-</span> <span class="func">system.time</span>(xgb_fit <span class="keyword">&lt;-</span> <span class="func">xgb.train</span>(data=<span class="func">xgb.DMatrix</span>(X_train, label=y_train), nrounds=100,
+                             params=<span class="func">list</span>(objective=<span class="string">"reg:squarederror"</span>)))[3]
+xgb_mse <span class="keyword">&lt;-</span> <span class="func">mean</span>((<span class="func">predict</span>(xgb_fit, <span class="func">xgb.DMatrix</span>(X_test)) - y_test)^2)
+<span class="func">cat</span>(<span class="string">"RF MSE:"</span>, rf_mse, <span class="string">" Time:"</span>, rf_time, <span class="string">"\n"</span>)
+<span class="func">cat</span>(<span class="string">"XGB MSE:"</span>, xgb_mse, <span class="string">" Time:"</span>, xgb_time, <span class="string">"\n"</span>)
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+    <p style="text-align:right; margin-top:0.5rem;"><a class="back-to-top" href="#top">↑ back to top</a></p>
+  </div>
+
+  <div class="footnote">
+    ✦ Core concepts + hands‑on exercises with simulated data, written for people learning statistics and ML for the first time.<br>
+    Click "Show / Hide R Solution" to reveal code — but try predicting the output before you look!<br>
+    <span style="opacity:0.7;">Beginner (🟢) → Intermediate (🟡) → Advanced (🔴) — work through topics roughly in that order if you're new.</span>
+  </div>
+</div>
+
+<script>
+  function toggleSolution(id) {
+    var elem = document.getElementById(id);
+    if (elem.classList.contains('show')) {
+      elem.classList.remove('show');
+    } else {
+      elem.classList.add('show');
+    }
+  }
+</script>
+
+</body>
+</html>
